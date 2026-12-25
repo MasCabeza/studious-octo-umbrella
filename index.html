@@ -143,7 +143,7 @@
     /* Stage */
     .stage {
       position: relative;
-      min-height: 235px;
+      min-height: 245px;
       border-radius: 14px;
       background: radial-gradient(circle at 50% 50%, var(--felt-rim), var(--felt-dark) 82%);
       border: 1px solid rgba(255, 255, 255, 0.14);
@@ -152,7 +152,7 @@
       flex-direction: column;
       align-items: center;
       justify-content: center;
-      gap: 12px;
+      gap: 10px;
       overflow: hidden;
     }
 
@@ -201,7 +201,7 @@
       border-radius: 8px;
     }
 
-    /* Slide 1: Branching */
+    /* Slide 1: Branching & Directional Trick Stage */
     .branch-row {
       display: flex;
       gap: 8px;
@@ -217,24 +217,103 @@
       font-size: 0.92rem;
     }
 
-    .trick-ring {
+    .trick-stage {
+      position: relative;
+      width: 100%;
+      height: 215px;
+    }
+
+    .trick-seat {
+      position: absolute;
+      left: 50%;
+      top: 50%;
+      transition: transform 520ms cubic-bezier(0.22, 1, 0.36, 1), opacity 380ms ease;
+    }
+
+    .trick-seat .card {
+      position: relative;
+    }
+
+    /* Entry start offsets (applied on reset / before play) */
+    .trick-seat[data-seat="bottom"] { transform: translate(-50%, 165px); opacity: 0; }
+    .trick-seat[data-seat="left"]   { transform: translate(-235px, -50%); opacity: 0; }
+    .trick-seat[data-seat="top"]    { transform: translate(-50%, -235px); opacity: 0; }
+    .trick-seat[data-seat="right"]  { transform: translate(135px, -50%); opacity: 0; }
+
+    /* Played positions around the felt center */
+    .trick-stage.is-dealt .trick-seat[data-seat="bottom"] { transform: translate(-50%, 12px); opacity: 1; }
+    .trick-stage.is-dealt .trick-seat[data-seat="left"]   { transform: translate(-122px, -50%); opacity: 1; }
+    .trick-stage.is-dealt .trick-seat[data-seat="top"]    { transform: translate(-50%, -108px); opacity: 1; }
+    .trick-stage.is-dealt .trick-seat[data-seat="right"]  { transform: translate(22px, -50%); opacity: 1; }
+
+    /* Off-suit slash badge */
+    .slash-ring {
+      position: absolute;
+      inset: -4px;
+      border-radius: 12px;
       display: grid;
-      grid-template-columns: repeat(2, auto);
-      gap: 10px;
+      place-items: center;
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 260ms ease;
     }
 
-    .is-paused .anim-loop { animation-play-state: paused !important; }
-
-    .trick-card-anim {
-      animation: trickPulse 2.4s ease-in-out infinite;
+    .slash-ring::before {
+      content: "";
+      width: 44px;
+      height: 44px;
+      border-radius: 50%;
+      border: 3px solid rgba(183, 199, 192, 0.88);
+      background: rgba(16, 25, 22, 0.58);
     }
-    .trick-card-anim:nth-child(2) { animation-delay: 0.2s; }
-    .trick-card-anim:nth-child(3) { animation-delay: 0.4s; }
-    .trick-card-anim:nth-child(4) { animation-delay: 0.6s; }
 
-    @keyframes trickPulse {
-      0%, 100% { transform: translateY(0) scale(1); }
-      50% { transform: translateY(-6px) scale(1.04); }
+    .slash-ring::after {
+      content: "";
+      position: absolute;
+      width: 44px;
+      height: 3px;
+      background: rgba(183, 199, 192, 0.92);
+      transform: rotate(-45deg);
+    }
+
+    .trick-seat.is-offsuit .card {
+      opacity: 0.42;
+      filter: grayscale(0.75);
+    }
+    .trick-seat.is-offsuit .slash-ring {
+      opacity: 1;
+    }
+
+    /* Winner flash-grow */
+    .trick-seat.is-winner .card {
+      outline: 3px solid var(--gold);
+      box-shadow: 0 0 0 5px rgba(245, 196, 81, 0.34), 0 12px 24px rgba(0, 0, 0, 0.48);
+      animation: winnerPop 520ms ease-out forwards;
+    }
+
+    @keyframes winnerPop {
+      0%   { transform: scale(1); }
+      45%  { transform: scale(1.18); }
+      100% { transform: scale(1.08); }
+    }
+
+    /* Jumbled center stack */
+    .trick-stage.is-stacked .trick-seat[data-seat="bottom"] { transform: translate(-50%, -50%) rotate(7deg); z-index: 2; }
+    .trick-stage.is-stacked .trick-seat[data-seat="left"]   { transform: translate(-54%, -46%) rotate(-11deg); z-index: 1; }
+    .trick-stage.is-stacked .trick-seat[data-seat="top"]    { transform: translate(-46%, -52%) rotate(4deg); z-index: 4; }
+    .trick-stage.is-stacked .trick-seat[data-seat="right"]  { transform: translate(-48%, -48%) rotate(-6deg); z-index: 3; }
+
+    /* Sweep off to left player */
+    .trick-stage.is-taken .trick-seat {
+      transform: translate(-360px, -50%) rotate(-14deg) !important;
+      opacity: 0;
+      transition: transform 620ms cubic-bezier(0.4, 0, 1, 1), opacity 480ms ease;
+    }
+
+    .is-paused .anim-loop,
+    .is-paused .trick-seat,
+    .is-paused .trick-seat .card {
+      animation-play-state: paused !important;
     }
 
     /* Slide 2: Segmented switcher */
@@ -333,6 +412,14 @@
       50% { transform: translateY(-7px); }
     }
 
+    .trick-card-anim {
+      animation: trickPulse 2.4s ease-in-out infinite;
+    }
+    @keyframes trickPulse {
+      0%, 100% { transform: translateY(0) scale(1); }
+      50% { transform: translateY(-6px) scale(1.04); }
+    }
+
     /* Slide 5 & 8: Chips */
     .pill-row { display: flex; gap: 6px; flex-wrap: wrap; justify-content: center; }
     .pill {
@@ -414,7 +501,7 @@
     </header>
 
     <main class="deck" id="deck" aria-live="polite">
-      <!-- 1. Tricks (Branching) -->
+      <!-- 1. Tricks (Branching + Directional Trick Stage) -->
       <section class="slide is-active" data-slide="0">
         <div>
           <div class="slide-kicker">1 · Tricks</div>
@@ -428,13 +515,25 @@
           </p>
         </div>
         <div class="stage">
-          <div class="trick-ring anim-loop">
-            <div class="card trick-card-anim"><span class="corner">A♣</span><span class="pip">♣</span><span class="corner bot">A♣</span></div>
-            <div class="card red trick-card-anim"><span class="corner">K♥</span><span class="pip">♥</span><span class="corner bot">K♥</span></div>
-            <div class="card winner trick-card-anim"><span class="corner">Q♣</span><span class="pip">♣</span><span class="corner bot">Q♣</span></div>
-            <div class="card trick-card-anim"><span class="corner">9♠</span><span class="pip">♠</span><span class="corner bot">9♠</span></div>
+          <div class="trick-stage" id="trickStage">
+            <div class="trick-seat" data-seat="bottom">
+              <div class="card"><span class="corner">Q♣</span><span class="pip">♣</span><span class="corner bot">Q♣</span></div>
+              <div class="slash-ring"></div>
+            </div>
+            <div class="trick-seat" data-seat="left" data-offsuit="true">
+              <div class="card red"><span class="corner">K♥</span><span class="pip">♥</span><span class="corner bot">K♥</span></div>
+              <div class="slash-ring"></div>
+            </div>
+            <div class="trick-seat" data-seat="top" data-winner="true">
+              <div class="card"><span class="corner">A♣</span><span class="pip">♣</span><span class="corner bot">A♣</span></div>
+              <div class="slash-ring"></div>
+            </div>
+            <div class="trick-seat" data-seat="right" data-offsuit="true">
+              <div class="card"><span class="corner">5♠</span><span class="pip">♠</span><span class="corner bot">5♠</span></div>
+              <div class="slash-ring"></div>
+            </div>
           </div>
-          <span class="muted">4 cards play in turn · highest led suit wins</span>
+          <span class="muted" id="trickStatus">Q♣, K♥, A♣, 5♠ → A♣ wins → left takes trick</span>
         </div>
       </section>
 
@@ -627,6 +726,7 @@
       let index = 0;
       let paused = false;
       let loopTimer = null;
+      let cleanupSlide = null;
 
       // Build dots
       slides.forEach((_, i) => {
@@ -638,21 +738,100 @@
         dotsEl.appendChild(d);
       });
 
+      function runSlide1Trick() {
+        const stage = document.getElementById("trickStage");
+        const status = document.getElementById("trickStatus");
+        const seats = [...stage.querySelectorAll(".trick-seat")];
+        const timers = [];
+        const wait = (ms, fn) => {
+          const id = setTimeout(fn, ms);
+          timers.push(id);
+        };
+
+        const reset = () => {
+          timers.forEach(clearTimeout);
+          timers.length = 0;
+          stage.classList.remove("is-dealt", "is-stacked", "is-taken");
+          seats.forEach(s => {
+            s.style.transitionDelay = "0ms";
+            s.classList.remove("is-offsuit", "is-winner");
+          });
+          if (status) status.textContent = "Q♣, K♥, A♣, 5♠ → A♣ wins → left takes trick";
+        };
+
+        const playCycle = () => {
+          reset();
+          const order = ["bottom", "left", "top", "right"];
+          order.forEach((seatName, idx) => {
+            const el = stage.querySelector(`[data-seat="${seatName}"]`);
+            el.style.transitionDelay = `${idx * 160}ms`;
+          });
+
+          wait(60, () => {
+            stage.classList.add("is-dealt");
+            if (status) status.textContent = "Cards played around the table…";
+          });
+
+          wait(950, () => {
+            seats.forEach(s => {
+              s.style.transitionDelay = "0ms";
+              if (s.dataset.offsuit === "true") s.classList.add("is-offsuit");
+            });
+            if (status) status.textContent = "Non-clubs (K♥, 5♠) cannot win the trick.";
+          });
+
+          wait(1500, () => {
+            seats.forEach(s => {
+              if (s.dataset.winner === "true") s.classList.add("is-winner");
+            });
+            if (status) status.textContent = "A♣ wins the trick!";
+          });
+
+          wait(2450, () => {
+            stage.classList.add("is-stacked");
+            if (status) status.textContent = "Gathering the 4-card pile…";
+          });
+
+          wait(3200, () => {
+            stage.classList.add("is-taken");
+            if (status) status.textContent = "Left player takes the trick.";
+          });
+
+          if (!paused) {
+            wait(4450, playCycle);
+          }
+        };
+
+        playCycle();
+        return reset;
+      }
+
       function renderSlideLoops(i) {
         clearInterval(loopTimer);
+        loopTimer = null;
+        if (typeof cleanupSlide === "function") {
+          cleanupSlide();
+          cleanupSlide = null;
+        }
+
+        if (i === 0) {
+          cleanupSlide = runSlide1Trick();
+          return;
+        }
+
         if (i === 1) {
           const modes = [
-            { key: "all", text: "Everyone followed clubs → K♣ wins.", cards: [
+            { text: "Everyone followed clubs → K♣ wins.", cards: [
               { r: "2♣", s: "♣", red: false, cls: "" },
               { r: "K♣", s: "♣", red: false, cls: "winner" },
               { r: "7♣", s: "♣", red: false, cls: "" }
             ]},
-            { key: "partial", text: "Off-suit ♥ cannot win → J♣ takes it.", cards: [
+            { text: "Off-suit ♥ cannot win → J♣ takes it.", cards: [
               { r: "J♣", s: "♣", red: false, cls: "winner" },
               { r: "A♥", s: "♥", red: true, cls: "dimmed" },
               { r: "4♣", s: "♣", red: false, cls: "" }
             ]},
-            { key: "none", text: "Nobody followed suit → leader 6♠ wins.", cards: [
+            { text: "Nobody followed suit → leader 6♠ wins.", cards: [
               { r: "6♠", s: "♠", red: false, cls: "winner" },
               { r: "A♥", s: "♥", red: true, cls: "dimmed" },
               { r: "K♦", s: "♦", red: true, cls: "dimmed" }
